@@ -1,0 +1,20 @@
+{
+  "name": "aether-vanguard",
+  "version": "1.0.0",
+  "description": "Arcade-roguelite deep space combat game built with zero-dependency HTML5 Canvas 2D, ES Modules, and procedural Web Audio synthesis.",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve .",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "html5-game",
+    "canvas-2d",
+    "space-shooter",
+    "roguelite",
+    "web-audio",
+    "vanilla-js"
+  ],
+  "author": "Prince Jha",
+  "license": "MIT"
+}

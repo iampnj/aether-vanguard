@@ -177,7 +177,7 @@ export class SpaceGame {
       accent: blueprint.accent,
       x: this.renderer.width * 0.5,
       y: -90,
-      targetY: Math.min(150, this.renderer.height * 0.22),
+      targetY: Math.max(195, Math.min(235, this.renderer.height * 0.3)),
       vx: 110,
       radius: blueprint.radius,
       hp,

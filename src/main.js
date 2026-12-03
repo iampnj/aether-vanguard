@@ -606,4 +606,5 @@ renderShipSelector();
 renderLeaderboard();
 applySettingsToUi();
 renderer.resize(gameShell.clientWidth, gameShell.clientHeight);
+window.__AETHER_VANGUARD__ = game;
 requestAnimationFrame(frame);

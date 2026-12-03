@@ -265,11 +265,11 @@
   /* Boss Bar */
   .boss-hud {
     position: absolute;
-    inset-block-start: 4.9rem;
+    inset-block-start: 4.35rem;
     inset-inline: 50%;
     transform: translateX(-50%);
     z-index: 9;
-    inline-size: min(32rem, 88dvw);
+    inline-size: min(30rem, 88dvw);
     pointer-events: none;
   }
 
