@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aether Vanguard — Arcade roguelite space combat game. Pilot starfighters, dodge bullet hell patterns, draft upgrades, and defeat dreadnought bosses.">
+  <meta name="theme-color" content="#040714">
+  <title>Aether Vanguard — Arcade Space Combat</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <main id="game-shell" class="game-shell">
+    <canvas
+      id="game-canvas"
+      class="game-canvas"
+      width="1280"
+      height="720"
+      aria-label="Aether Vanguard space combat arena"
+    ></canvas>
+
+    <!-- Accessible live announcer for major game state milestones -->
+    <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Top Flight HUD -->
+    <header id="hud" class="hud" hidden>
+      <div class="hud-cluster hud-vitals" aria-label="Ship vitals">
+        <div class="meter-group">
+          <div class="meter-header">
+            <span class="meter-label">HULL</span>
+            <span id="hud-hull-text" class="meter-value">100 / 100</span>
+          </div>
+          <progress id="hud-hull-bar" class="meter hull-meter" value="100" max="100"></progress>
+        </div>
+
+        <div class="meter-group">
+          <div class="meter-header">
+            <span class="meter-label">SHIELD</span>
+            <span id="hud-shield-text" class="meter-value">60 / 60</span>
+          </div>
+          <progress id="hud-shield-bar" class="meter shield-meter" value="60" max="60"></progress>
+        </div>
+
+        <div class="ability-pills">
+          <div class="ability-pill" id="pill-dash">
+            <span class="key-badge">SHIFT</span>
+            <span>DASH</span>
+            <progress id="hud-dash-bar" class="mini-meter" value="100" max="100"></progress>
+          </div>
+          <div class="ability-pill" id="pill-emp">
+            <span class="key-badge">E</span>
+            <span>EMP</span>
+            <progress id="hud-emp-bar" class="mini-meter emp-meter" value="0" max="100"></progress>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-cluster hud-score" aria-label="Score and wave">
+        <div class="stat-chip">
+          <span class="stat-label">WAVE</span>
+          <span id="hud-wave" class="stat-value">1</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">SCORE</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-chip combo-chip" id="hud-combo-chip">
+          <span class="stat-label">COMBO</span>
+          <span id="hud-combo" class="stat-value">x1</span>
+        </div>
+      </div>
+
+      <div class="hud-cluster hud-actions" aria-label="Game controls">
+        <button type="button" id="btn-autofire" class="hud-btn" aria-pressed="true">
+          Auto-Fire: ON
+        </button>
+        <button type="button" id="btn-mute" class="hud-btn" aria-pressed="false" aria-label="Mute audio">
+          Sound: ON
+        </button>
+        <button type="button" id="btn-pause" class="hud-btn" aria-label="Pause game (P or Escape)">
+          Pause
+        </button>
+      </div>
+    </header>
+
+    <!-- Boss Health Banner -->
+    <section id="boss-hud" class="boss-hud" aria-label="Boss integrity" hidden>
+      <div class="boss-hud-inner">
+        <div class="boss-header">
+          <span class="boss-tag">DREADNOUGHT DETECTED</span>
+          <strong id="boss-name" class="boss-name">CHRONOS DREADNOUGHT</strong>
+        </div>
+        <progress id="boss-hp-bar" class="boss-meter" value="100" max="100"></progress>
+      </div>
+    </section>
+
+    <!-- Transient Wave Banner -->
+    <div id="wave-banner" class="wave-banner" aria-hidden="true" hidden>
+      <span id="wave-banner-kicker" class="wave-kicker">SECTOR 01</span>
+      <strong id="wave-banner-title" class="wave-title">WAVE 1</strong>
+    </div>
+
+    <!-- Launch / Title Overlay -->
+    <section id="launch-screen" class="launch-screen" aria-labelledby="game-title">
+      <div class="launch-card">
+        <div class="launch-header">
+          <p class="eyebrow">DEEP SPACE INTERCEPTOR // ARCADE ROGUELITE</p>
+          <h1 id="game-title" class="game-title">AETHER VANGUARD</h1>
+          <p class="subtitle">
+            Pilot your starfighter across hostile sectors, weave through plasma barrages,
+            draft Starforge upgrades after each wave, and shatter sector Dreadnoughts.
+          </p>
+        </div>
+
+        <fieldset class="ship-fieldset">
+          <legend class="section-label">SELECT STARFIGHTER CLASS</legend>
+          <div id="ship-grid" class="ship-grid" role="radiogroup" aria-label="Starfighter class">
+            <!-- Populated by main.js -->
+          </div>
+        </fieldset>
+
+        <div class="launch-controls-row">
+          <label class="toggle-chip">
+            <input type="checkbox" id="opt-autofire" checked>
+            <span>Auto-Fire Weapons</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="opt-mouse-steer">
+            <span>Pointer / Mouse Follow</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="opt-reduced-motion">
+            <span>Low Flash / Reduced Motion</span>
+          </label>
+        </div>
+
+        <div class="launch-cta-row">
+          <button type="button" id="btn-launch" class="btn-primary">
+            Launch Mission
+          </button>
+          <button type="button" id="btn-briefing" class="btn-secondary">
+            Controls &amp; Intel
+          </button>
+          <button type="button" id="btn-launch-mute" class="btn-secondary" aria-pressed="false">
+            Audio: ON
+          </button>
+        </div>
+
+        <section class="leaderboard-panel" aria-labelledby="leaderboard-heading">
+          <div class="leaderboard-head">
+            <h2 id="leaderboard-heading" class="section-label">TOP PILOT RECORDS</h2>
+            <span id="best-summary" class="best-summary">No sorties logged yet</span>
+          </div>
+          <ol id="leaderboard-list" class="leaderboard-list"></ol>
+        </section>
+      </div>
+    </section>
+
+    <!-- Touch Controls (Visible on touch / coarse pointer or toggled) -->
+    <div id="touch-controls" class="touch-controls" hidden>
+      <div id="touch-stick-zone" class="touch-stick-zone" aria-label="Flight movement pad">
+        <div class="stick-ring">
+          <div id="stick-knob" class="stick-knob"></div>
+        </div>
+      </div>
+      <div class="touch-action-pad">
+        <button type="button" id="touch-dash" class="touch-btn touch-dash">DASH</button>
+        <button type="button" id="touch-emp" class="touch-btn touch-emp">EMP</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Tactical Upgrade Draft Modal -->
+  <dialog id="upgrade-dialog" class="game-dialog" aria-labelledby="upgrade-title">
+    <div class="dialog-panel upgrade-panel">
+      <p class="eyebrow">SECTOR CLEARED // STARFORGE TERMINAL</p>
+      <h1 id="upgrade-title" class="dialog-title">Choose an Upgrade</h1>
+      <p class="dialog-desc">Select a system modification before entering the next sector (Keys 1, 2, or 3).</p>
+      <div id="upgrade-cards" class="upgrade-cards">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Pause Modal -->
+  <dialog id="pause-dialog" class="game-dialog" closedby="any" aria-labelledby="pause-title">
+    <div class="dialog-panel">
+      <p class="eyebrow">SIMULATION SUSPENDED</p>
+      <h1 id="pause-title" class="dialog-title">Mission Paused</h1>
+      <div id="pause-stats" class="stat-summary-grid"></div>
+      <div class="dialog-toggles">
+        <label class="toggle-chip">
+          <input type="checkbox" id="pause-autofire">
+          <span>Auto-Fire Weapons</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="pause-mouse-steer">
+          <span>Pointer / Mouse Follow</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="pause-reduced-motion">
+          <span>Low Flash / Reduced Motion</span>
+        </label>
+      </div>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" value="resume" class="btn-primary" autofocus>Resume Flight</button>
+        <button type="submit" value="restart" class="btn-secondary">Restart Run</button>
+        <button type="submit" value="hangar" class="btn-ghost">Return to Hangar</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Controls & Intel Modal -->
+  <dialog id="briefing-dialog" class="game-dialog" closedby="any" aria-labelledby="briefing-title">
+    <div class="dialog-panel">
+      <p class="eyebrow">FLIGHT MANUAL</p>
+      <h1 id="briefing-title" class="dialog-title">Controls &amp; Tactical Intel</h1>
+      <div class="briefing-grid">
+        <div>
+          <h2 class="subhead">Flight &amp; Combat</h2>
+          <ul class="intel-list">
+            <li><kbd>W A S D</kbd> or <kbd>Arrow Keys</kbd> — Thruster movement</li>
+            <li><kbd>Space</kbd> or <kbd>Left Click</kbd> — Fire primary cannons (or toggle Auto-Fire)</li>
+            <li><kbd>Shift</kbd> or <kbd>Right Click</kbd> — Nova Dash (brief invulnerability + shockwave)</li>
+            <li><kbd>E</kbd> or <kbd>Q</kbd> — EMP Overdrive (clears enemy fire &amp; blasts foes when 100%)</li>
+            <li><kbd>P</kbd> or <kbd>Esc</kbd> — Pause mission</li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="subhead">Field Pickups &amp; Tips</h2>
+          <ul class="intel-list">
+            <li><strong>Cyan Cores:</strong> Boost score, combo meter, and EMP charge.</li>
+            <li><strong>Blue Cells:</strong> Restore +25 Shield energy immediately.</li>
+            <li><strong>Green Nanites:</strong> Repair +20 Hull integrity.</li>
+            <li><strong>Gold Overcharge:</strong> Temporary rapid-fire weapon surge.</li>
+            <li><strong>Bosses:</strong> Appear every 5th wave with telegraphed beams &amp; barrages.</li>
+          </ul>
+        </div>
+      </div>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" value="close" class="btn-primary" autofocus>Ready for Launch</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Game Over / Run Summary Modal -->
+  <dialog id="gameover-dialog" class="game-dialog" aria-labelledby="gameover-title">
+    <div class="dialog-panel">
+      <p class="eyebrow" id="gameover-eyebrow">SIGNAL LOST</p>
+      <h1 id="gameover-title" class="dialog-title">Ship Destroyed</h1>
+      <div id="gameover-stats" class="stat-summary-grid"></div>
+      <form id="gameover-form" method="dialog" class="callsign-form">
+        <div class="field-row">
+          <label for="pilot-callsign">Pilot Callsign (saved locally)</label>
+          <input
+            id="pilot-callsign"
+            name="callsign"
+            type="text"
+            maxlength="16"
+            autocomplete="nickname"
+            placeholder="VANGUARD-1"
+            value="VANGUARD"
+          >
+        </div>
+        <div class="dialog-actions">
+          <button type="submit" value="retry" class="btn-primary" autofocus>Save &amp; Fly Again</button>
+          <button type="submit" value="hangar" class="btn-secondary">Save &amp; Hangar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>
